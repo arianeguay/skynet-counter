@@ -22,12 +22,14 @@ export const cybersecurite: Domain = {
   // so the 64 first set provisionally on 2026-09-11 stands (STU-1491).
   polarity: 'risk',
   // Earned by the table rather than by the site's name. Its four heaviest
-  // entries are `loss of control`, `self-replicating`, `self-improving` and
-  // `shutdown resistance` (15/15/15/14) while ordinary incident vocabulary sits
-  // at the floor — `breach` 5, `ransomware` 6, `account takeover` 4. So this is
-  // a loss-of-control counter that uses security press as its feed set, because
-  // that press is the only one publishing those events as events; "someone got
-  // hacked" barely moves the needle by design.
+  // entries, `loss of control`, `self-replicating`, `self-improving` and
+  // `shutdown resistance` (15/15/15/14), are a deliberate tripwire: the
+  // 2026-09-20 probe (383 scored articles over 75.7 days) found 2, 0, 1 and 0
+  // hits. They are rare by nature, and a hit should be loud. Day to day the
+  // counter moves on `remote code execution`, `privilege escalation`, `zero-day`
+  // and `vulnerabilit` (42% share, the beat, hence its floor weight). Kept as
+  // is because every weight here feeds the divisor of 64 measured on 2026-10-06
+  // (STU-1585).
   question: { prefix: 'How close are we to', subject: 'The Singularity' },
   divisor: 64,
   keywords: {

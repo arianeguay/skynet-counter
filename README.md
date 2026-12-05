@@ -515,6 +515,12 @@ neither derives from the other.
 | privilege escalation | 9 | | agentic | 4 |
 | prompt injection | 9 | | account takeover | 4 |
 
+The four heaviest entries are a tripwire, not the engine. In the 2026-09-20 probe
+(383 scored articles over 75.7 days) they hit 0 to 2 times each, while
+`remote code execution`, `privilege escalation`, `zero-day` and `vulnerabilit` (42%
+share) carried the counter. They stay at full weight because such a story is rare
+and should move the gauge when it lands (see CLAUDE.md's hero line section).
+
 ## License
 
 [AGPL-3.0-or-later](LICENSE). Same as [Studio](https://github.com/studio-foundation/studio),
