@@ -560,10 +560,16 @@ green; "The Singularity" is dreaded and "The Convergence" is wished for, and the
 identical sentence carries both.
 
 The word is picked against what the domain's table actually measures, not its vibe.
-`cybersecurite` keeps `The Singularity` because its four heaviest keywords are `loss of
-control`, `self-replicating`, `self-improving` and `shutdown resistance` (15/15/15/14)
-while ordinary incident vocabulary sits at the floor — it is a loss-of-control counter
-that uses security press as its feed set. `ai-business` is `The Takeover` and
+`cybersecurite` keeps `The Singularity` because its four heaviest keywords, `loss of
+control`, `self-replicating`, `self-improving` and `shutdown resistance` (15/15/15/14),
+are a deliberate tripwire: rare by nature, and loud when one fires. They are not what
+moves the counter day to day. The 2026-09-20 probe (383 scored articles over 75.7 days)
+found them at 2, 0, 1 and 0 hits; the movement came from `remote code execution` (10%
+share, mean score 24.5), `privilege escalation`, `zero-day` and `vulnerabilit` (42%
+share, 161 hits, the beat, which is why it sits at 5). The subject names what the
+heaviest signal would mean, not what the average day reports. The weights stay as they
+are because the divisor of 64 was measured against them on 2026-10-06; lowering the
+tripwire would mean measuring it again (STU-1585). `ai-business` is `The Takeover` and
 deliberately not `The Bubble`, which would name the pop the table does not score.
 `environment` is `The Brownout` and deliberately not `The Drawdown`, a term Hawken's
 *Drawdown* made mean the opposite in climate writing.
