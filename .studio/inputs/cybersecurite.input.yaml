@@ -37,3 +37,17 @@ feeds:
   # window) still gave 3.1 of 231.7 points of score a day, 1.3% of the signal —
   # under the 2% floor the issue set for keeping the seat. Removed the way Ars
   # Technica AI was on the same measurement (STU-1221).
+  #
+  # Research labs publishing their own disclosures were measured for a seat on
+  # 2026-12-09 and none earns one (STU-1492). Fetched live, hydrated the way
+  # `dedupe` does, scored by this domain's table, each over its own feed window:
+  # watchTowr 0.7 points a day, Assetnote 0.7, Trail of Bits 0.3, Hacktron 0.3,
+  # Project Zero 0.2, against the 2% floor (about 4 a day of the 204 calibrated
+  # in STU-1491). All five together come to 2.2, still under one seat's floor.
+  # They score high per article and publish a few times a month, so a seat costs
+  # a fetch an hour for close to nothing. The same probe over the six feeds above
+  # summed to about 214, so it agrees with `calibrate`. Two more failed before
+  # scoring: Orange Tsai's atom.xml stamps all 101 posts with one rebuild time,
+  # so its rate is fiction and its whole archive would land as one day's news,
+  # and github.blog's github-security-lab tag feed is the general GitHub blog.
+  # Hacktron's "Hacking OpenAI", the post that raised this, scores 15 here.
