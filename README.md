@@ -467,8 +467,8 @@ table through the `dedupe` stage output, so neither carries a copy of its own.
 
 `ai-business` is the one table here that was **reasoned rather than measured** —
 the probe needs live feeds and the sandbox it was added from had no egress to them,
-so its weights and its divisor are a first pass to be replaced by
-`bun run calibrate` once it has swept for a couple of weeks. Its one finding worth
+so its weights are a first pass. Its divisor has since been measured with
+`bun run calibrate` over 30 days of stored history (STU-2357). Its one finding worth
 reading anyway: `valuation` cannot be a keyword, because the matcher scans by
 substring and *evaluation* contains it.
 
