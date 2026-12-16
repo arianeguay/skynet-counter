@@ -25,3 +25,23 @@ feeds:
     url: https://css-tricks.com/feed/
   - source: A List Apart
     url: https://alistapart.com/main/feed/
+  # Added 2026-12-16 (STU-2358): 30 days of the eight feeds above held 8 scoring
+  # articles, too few to read. Each was probed live over its last 30 days before
+  # going in (articles a day, scoring): Stefan Judis 0.13, 2 of 4; Frontend Masters
+  # 0.33, 3 of 10; HTMHell 0.53, 2 of 16 (its December advent calendar, quieter
+  # the rest of the year); Frontend Focus 0.13, 1 of 4; Piccalilli 0.17, 1 of 5;
+  # Planet Igalia 0.47, 1 of 14. The web-features explorer's Baseline feeds
+  # publish the exact event but score nothing: the status sits outside the
+  # page's paragraphs, so no keyword can reach it.
+  - source: Stefan Judis
+    url: https://www.stefanjudis.com/rss.xml
+  - source: Frontend Masters
+    url: https://frontendmasters.com/blog/feed/
+  - source: HTMHell
+    url: https://www.htmhell.dev/feed.xml
+  - source: Frontend Focus
+    url: https://frontendfoc.us/rss
+  - source: Piccalilli
+    url: https://piccalil.li/feed.xml
+  - source: Planet Igalia
+    url: https://planet.igalia.com/rss20.xml
