@@ -478,9 +478,9 @@ severity weighting, not the counter's overall scale.
 marked as one in its own module so nothing downstream mistakes it for a measured
 table. The probe needs live feeds; the sandbox it was written in had no egress to
 them, the same constraint that shipped `environment`'s subject list and
-Radio-Canada's fils unverified. So its weights, its subject gate and its divisor are
-a first pass. Run the probe over a week of stored rows, then `bun run calibrate`,
-before trusting the number it publishes.
+Radio-Canada's fils unverified. So its weights and its subject gate are a first
+pass; run the probe over a week of stored rows before trusting them. Its divisor
+has since been measured (STU-2357, below).
 
 Three things about it are decisions rather than guesses, and are worth not
 re-litigating:
@@ -506,12 +506,12 @@ re-litigating:
   belong to this beat. It is the first entry to check when the probe runs, the way
   `délestage` is in `environment`.
 
-The divisor is biased **high** for the same reason: unmeasured, on the highest-volume
-feed set on the site, the failure that matters is a divisor too small pegging the
-gauge at 100 and never coming back down (STU-1171). /64 reads 42 at an assumed 200
-points a day and 27 at half that — quiet but legible — where /32 would read 72 and
-peg on any busy week. A guess that fails quiet is recoverable; one that fails pegged
-looks exactly like a working counter.
+The divisor started as an unmeasured /64, biased high so a wrong guess would fail
+quiet rather than peg at 100 (STU-1171). `bun run calibrate` over 30 days of stored
+history (STU-2357) measured 34.1 points a day, about a sixth of the 200 the guess
+assumed, so /64 read 17 on an ordinary week, barely above BASE. It is now
+`divisor: 12`: 39 on an ordinary week, 64 on a doubled one and 79 on a tripled one,
+the same shape as `cybersecurite`.
 
 ### Polarity: not every counter reads the same way
 

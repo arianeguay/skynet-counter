@@ -13,9 +13,8 @@ import type { Domain } from './index';
 // hydrated articles; this one could not be, because the sandbox it was written
 // in has no egress to the feeds — the same constraint that shipped
 // `environment`'s subject list unmeasured (STU-1291) and Radio-Canada's fils
-// unmeasured (STU-1292). Treat the weights and the divisor below as a first
-// pass. Run the probe over a week of stored rows, then `bun run calibrate`,
-// before trusting either.
+// unmeasured (STU-1292). Treat the weights below as a first pass: the divisor
+// has since been measured, the weights have not.
 export const aiBusiness: Domain = {
   slug: 'ai-business',
   label: 'AI Business',
@@ -35,16 +34,13 @@ export const aiBusiness: Domain = {
   // this replaces asked "Who is funding The Machine?", and nothing is ever
   // *close to* a machine; the shared shape needs an arrival, not an entity.
   question: { prefix: 'How close are we to', subject: 'The Takeover' },
-  // Unmeasured, and deliberately biased high. The failure that matters is the
-  // one STU-1171 records — a divisor too small pegs the gauge at 100 and never
-  // comes back down — and this feed set is the highest-volume on the site by a
-  // wide margin, two general tech newsrooms' AI categories plus a funding wire.
-  // At an assumed ~200 points of score a day it projects to a steady signal of
-  // ~1900, so /64 reads 42 on an ordinary week and still has room above. If the
-  // real rate is half that it reads 27, which is quiet but legible; the same
-  // guess at /32 would read 72 and peg on any busy week. Replace it with
-  // `bun run calibrate` against real stored history.
-  divisor: 64,
+  // Measured 2026-12-16 with `bun run calibrate` over 30 days of stored history
+  // (326 scored articles, 74 above zero): 34.1 points of score a day, a steady
+  // signal of 327, about a sixth of the ~200 a day the first pass assumed. At
+  // /64 an ordinary week read 17, barely above BASE. /12 reads 39 on an
+  // ordinary week, 64 on a doubled one and 79 on a tripled one, the same shape
+  // as `cybersecurite` (STU-2357).
+  divisor: 12,
   // Two of this domain's five feeds are not filtered on AI at the source:
   // Crunchbase News is every funding round in every sector, and Stratechery is
   // all of tech strategy. That is the exact shape `environment` had when an oil
