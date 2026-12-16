@@ -32,7 +32,11 @@ feeds:
   # the rest of the year); Frontend Focus 0.13, 1 of 4; Piccalilli 0.17, 1 of 5;
   # Planet Igalia 0.47, 1 of 14. The web-features explorer's Baseline feeds
   # publish the exact event but score nothing: the status sits outside the
-  # page's paragraphs, so no keyword can reach it.
+  # page's paragraphs, so no keyword can reach it. Left out on purpose
+  # (STU-2361): skipping hydration still scores 0, since each item's feed
+  # content is the feature description alone, and prefixing the feed title
+  # ("Baseline Newly Available Features") would score every item at the
+  # keyword's maximum with no judgement behind it.
   - source: Stefan Judis
     url: https://www.stefanjudis.com/rss.xml
   - source: Frontend Masters
