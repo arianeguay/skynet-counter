@@ -30,6 +30,16 @@ test.each([
     summary: 'The technique is cross-browser, so the fallback can go.',
     expected: ['widely available', 'cross-browser'],
   },
+  {
+    title: 'Remixable scrollytelling',
+    summary: 'Scroll timelines are now Baseline, so the library can go.',
+    expected: ['now baseline'],
+  },
+  {
+    title: '5 CSS features that turned Baseline this year',
+    summary: '@scope became Baseline in early spring.',
+    expected: ['became baseline'],
+  },
 ])('$title scores above zero', ({ title, summary, expected }) => {
   const found = matched(`${title} ${summary}`);
   expect(found.sort()).toEqual([...expected].sort());

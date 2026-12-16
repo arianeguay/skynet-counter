@@ -28,6 +28,11 @@ export const frontend: Domain = {
   keywords: {
     'available in all browsers': 14,
     'newly available': 14,
+    // The same event in the words the digests use (STU-2358): 17 and 4 hits over
+    // the stored corpus, 1 article only these reach, and a live CSS-Tricks and
+    // Frontend Masters article each scoring nothing without them.
+    'now baseline': 14,
+    'became baseline': 14,
     'no longer need a polyfill': 13,
     'widely available': 12,
     'cross-browser': 12,
