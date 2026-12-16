@@ -20,3 +20,10 @@ feeds:
   # bare term pulled in unrelated software stories in the first probe.
   - source: HN smart home
     url: https://hnrss.org/newest?q=%22home+assistant%22+OR+matter+OR+zigbee+OR+esphome+OR+%22smart+home%22&points=40
+  # Added 2026-12-16 (STU-2359): the only two of the ~45 probed feeds that scored
+  # on the table at a usable rate. Matter Alpha ~0.7 articles a day, 4 of 10
+  # scoring; HomeKit News ~0.7 a day, 2 of 10, both "device gains support" news.
+  - source: Matter Alpha
+    url: https://www.matteralpha.com/feed
+  - source: HomeKit News
+    url: https://www.homekitnews.com/feed/
