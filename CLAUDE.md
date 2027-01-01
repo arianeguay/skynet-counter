@@ -276,7 +276,9 @@ down. Three of those paths are deliberate rather than defensive:
   debugging on the server, and a reset would delete that silently.
 - A failed build is **not recorded**, so the next pass retries the same commit. Writing
   the SHA before the build succeeded would leave the old image serving while the state
-  file claimed the server was current.
+  file claimed the server was current. The merge has already happened by then, so the
+  SHA is kept in `pending`, or the next pass would take it for the `make deploy` case
+  below.
 - A commit already in the checkout (a `make deploy` got there first) *is* recorded
   without a rebuild, so the log does not repeat every five minutes.
 
