@@ -22,7 +22,7 @@ SCHEDULE="$SKYNET_SCHEDULE"
 
 # The domains sweep in turn rather than in a container each. Four concurrent
 # sweeps would be four `claude` sessions sharing one login through a read-write
-# `~/.claude` mount, refreshing the same token file against each other — and four
+# Claude config directory, refreshing the same token file against each other — and four
 # scoring stages billing at once rather than spread across the hour.
 #
 # Taking turns costs the isolation of separate processes, so the two ways one

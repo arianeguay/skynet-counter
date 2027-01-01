@@ -234,7 +234,7 @@ once.
 
 The domains sweep **in turn, in one container**, not one container each. That is a
 deliberate trade: four concurrent sweeps would be four `claude` sessions sharing one
-login through a read-write `~/.claude` mount, refreshing the same token against each
+login through one read-write Claude config directory, refreshing the same token against each
 other, and four scoring stages billing at the same moment. Taking turns gives that up
 in exchange for losing process isolation, so both ways a domain could hold up another
 are closed inside the loop instead — a failing sweep cannot stop it, and a hanging one
