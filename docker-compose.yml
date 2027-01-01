@@ -49,3 +49,10 @@ services:
 volumes:
   skynet-data:
   studio-runs:
+
+networks:
+  default:
+    driver_opts:
+      # A fixed name lets the host filter the containers' network; the automatic
+      # one changes every time the network is recreated.
+      com.docker.network.bridge.name: br-pub-skynet
