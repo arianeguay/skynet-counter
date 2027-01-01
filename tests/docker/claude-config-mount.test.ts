@@ -14,7 +14,7 @@ const pipeline = compose.services.pipeline;
 test('the pipeline mounts no part of the host’s ~/.claude', () => {
   for (const volume of pipeline.volumes) {
     const source = typeof volume === 'string' ? volume.split(':')[0]! : volume.source;
-    expect(source).not.toMatch(/\$\{HOME\}\/\.claude(\.json)?$/);
+    expect(source).not.toMatch(/(\$\{HOME\}|~)\/\.claude(\.json)?\/?\}?$/);
   }
 });
 
