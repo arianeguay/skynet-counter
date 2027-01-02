@@ -33,15 +33,24 @@ services:
       # Healthchecks ping-key URL; each successful sweep pings `skynet-<domain>`.
       # Empty pings nothing. Set it in `.env`, never here: the key is a secret.
       SKYNET_HC_PING_URL: ${SKYNET_HC_PING_URL:-}
+      # Puts .claude.json inside the mounted directory too, so one mount holds
+      # the pipeline's whole Claude config and nothing of the host's.
+      CLAUDE_CONFIG_DIR: /home/bun/.claude
     volumes:
       - skynet-data:/data
       # Studio's run records, kept across a recreate like the database.
       - studio-runs:/app/.studio/runs
-      # The provider spawns `claude`, which authenticates from the host session.
-      # Read-write: the CLI refreshes its own token. Both files are needed —
-      # the CLI treats a missing .claude.json as an unconfigured install.
-      - ${HOME}/.claude:/home/bun/.claude
-      - ${HOME}/.claude.json:/home/bun/.claude.json
+      # The provider spawns `claude`, which authenticates from this directory:
+      # a login of its own, never the host's ~/.claude. A directory rather than
+      # a credentials file, read-write, because the CLI refreshes its session in
+      # place. README's "Logging the pipeline in" creates it.
+      - type: bind
+        source: ${SKYNET_CLAUDE_DIR:-${HOME}/.config/skynet-counter/claude}
+        target: /home/bun/.claude
+        bind:
+          # Docker would otherwise create a missing directory as root, which
+          # the unprivileged CLI cannot write: fail at `up` instead.
+          create_host_path: false
     restart: unless-stopped
     labels:
       com.centurylinklabs.watchtower.enable: "false"

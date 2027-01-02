@@ -234,7 +234,7 @@ once.
 
 The domains sweep **in turn, in one container**, not one container each. That is a
 deliberate trade: four concurrent sweeps would be four `claude` sessions sharing one
-login through a read-write `~/.claude` mount, refreshing the same token against each
+login through one read-write Claude config directory, refreshing the same token against each
 other, and four scoring stages billing at the same moment. Taking turns gives that up
 in exchange for losing process isolation, so both ways a domain could hold up another
 are closed inside the loop instead — a failing sweep cannot stop it, and a hanging one
@@ -276,7 +276,9 @@ down. Three of those paths are deliberate rather than defensive:
   debugging on the server, and a reset would delete that silently.
 - A failed build is **not recorded**, so the next pass retries the same commit. Writing
   the SHA before the build succeeded would leave the old image serving while the state
-  file claimed the server was current.
+  file claimed the server was current. The merge has already happened by then, so the
+  SHA is kept in `pending`, or the next pass would take it for the `make deploy` case
+  below.
 - A commit already in the checkout (a `make deploy` got there first) *is* recorded
   without a rebuild, so the log does not repeat every five minutes.
 

@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -34,7 +34,7 @@ case "$1" in
   fetch) [ -f ${fetchFail} ] && exit 1; exit 0 ;;
   rev-parse) cat ${target}; exit 0 ;;
   merge-base) [ -f ${ancestor} ] && exit 0; exit 1 ;;
-  merge) [ -f ${mergeFail} ] && exit 1; exit 0 ;;
+  merge) [ -f ${mergeFail} ] && exit 1; touch ${ancestor}; exit 0 ;;
 esac
 exit 0
 `
@@ -127,6 +127,12 @@ test('a failed build is not recorded, so the next pass retries the same commit',
 
   await s.run();
   expect(s.builds().length).toBe(2);
+  expect(s.deployed()).toBeNull();
+
+  rmSync(s.buildFail);
+  await s.run();
+  expect(s.builds().length).toBe(3);
+  expect(s.deployed()).toBe('cafe1234');
 });
 
 // `docker compose up` recreates the pipeline container, and a scoring stage

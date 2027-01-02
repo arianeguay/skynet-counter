@@ -27,6 +27,9 @@ SWEEP_LOCK_MAX_AGE="${SWEEP_LOCK_MAX_AGE:-1860}"
 cd "$REPO"
 mkdir -p "$STATE_DIR"
 DEPLOYED="$STATE_DIR/deployed"
+# The commit merged but not yet up. After a failed `up` the checkout already
+# carries it, which would otherwise read as someone else having deployed it.
+PENDING="$STATE_DIR/pending"
 
 log() { echo "--- $(date -u +%FT%TZ) $*"; }
 
@@ -61,9 +64,14 @@ deploy_pass() {
     return 0
   fi
 
+  pending=''
+  if [ -f "$PENDING" ]; then
+    pending=$(cat "$PENDING")
+  fi
+
   # The checkout already carries it: a `make deploy` got there first, or a
   # re-run moved green backwards. Recording it stops the log repeating.
-  if git merge-base --is-ancestor "$target" HEAD; then
+  if [ "$target" != "$pending" ] && git merge-base --is-ancestor "$target" HEAD; then
     log "$target is already in the checkout"
     echo "$target" > "$DEPLOYED"
     return 0
@@ -81,11 +89,13 @@ deploy_pass() {
     log "cannot fast-forward to $target — the checkout has diverged, deploying nothing"
     return 0
   fi
+  echo "$target" > "$PENDING"
 
   # Both services build the tree into an image, so a pull without a rebuild
   # leaves the old code serving — the same reason `make deploy` is one target.
   if docker compose up -d --build; then
     echo "$target" > "$DEPLOYED"
+    rm -f "$PENDING"
     log "deployed $target"
   else
     # Deliberately not recorded, so the next pass retries this same commit

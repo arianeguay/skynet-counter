@@ -270,17 +270,27 @@ Each sweep pays for its own scoring stage, so the period is per domain rather th
 uniform: a feed set that publishes one article a week does not need the cadence that a
 security newswire does.
 
-It bind-mounts `~/.claude` so the containerised `claude` inherits the host login —
-there is no headless way to authenticate it otherwise. Log in on the host first
-(`claude`), and expect the mount to be the thing that breaks if runs start failing
-with an auth error.
+The containerised `claude` authenticates from a Claude config directory of its own,
+never the host's `~/.claude`: the pipeline scores text fetched from the web, and the
+host's directory holds that user's session, transcripts and the `settings.json` hooks
+the host itself runs. The directory is bind-mounted read-write, since the CLI refreshes
+its session in place, and `CLAUDE_CONFIG_DIR` puts `.claude.json` inside it too.
+`SKYNET_CLAUDE_DIR` in `.env` sets where it lives on the host, default
+`~/.config/skynet-counter/claude`.
 
-> **That mount is your live Claude session, read-write.** The container can use your
-> account and the CLI refreshes the token in place, so `docker compose up` means
-> trusting this pipeline with it. Read [docker/run-loop.sh](docker/run-loop.sh) and the
-> [pipeline stages](.studio/pipelines/skynet-counter.pipeline.yaml) before running it on
-> an account you care about — or drop the `${HOME}/.claude` volume and run the pipeline
-> on the host with the systemd timer below.
+**Logging the pipeline in**, once, before the first `docker compose up`:
+
+```bash
+mkdir -p ~/.config/skynet-counter/claude      # or your SKYNET_CLAUDE_DIR
+docker compose run --rm --no-deps pipeline claude auth login
+```
+
+`compose run` starts a one-off container with the same mount and leaves a running
+`pipeline` alone. The CLI prints a URL to open in a browser and waits for the code it
+shows. The directory must exist and be writable by uid 1000, the image's `bun` user:
+compose refuses to start the service without it rather than let Docker create it as
+root, which the unprivileged CLI could not write. Expect this directory to be the thing
+that breaks if runs start failing with an auth error: log it in again the same way.
 
 **systemd timer (host-run, no idle container):**
 
