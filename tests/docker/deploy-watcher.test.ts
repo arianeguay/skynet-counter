@@ -24,17 +24,26 @@ function stage() {
   const mergeFail = join(dir, 'merge_fail');
   const buildFail = join(dir, 'build_fail');
   const sweeping = join(dir, 'sweeping');
+  const head = join(dir, 'head');
+  const newWatcher = join(dir, 'new_watcher');
+  const passes = join(dir, 'passes');
 
   writeFileSync(target, 'cafe1234\n');
+  writeFileSync(head, 'beef0000\n');
+  mkdirSync(join(dir, 'docker'));
   writeFileSync(
     join(bin, 'git'),
     `#!/bin/sh
 echo "$*" >> ${gitLog}
 case "$1" in
   fetch) [ -f ${fetchFail} ] && exit 1; exit 0 ;;
-  rev-parse) cat ${target}; exit 0 ;;
+  rev-parse) [ "$2" = HEAD ] && cat ${head} || cat ${target}; exit 0 ;;
+  diff) [ "$3" != "$4" ] && [ -f ${newWatcher} ] && exit 1; exit 0 ;;
   merge-base) [ -f ${ancestor} ] && exit 0; exit 1 ;;
-  merge) [ -f ${mergeFail} ] && exit 1; touch ${ancestor}; exit 0 ;;
+  merge) [ -f ${mergeFail} ] && exit 1
+    touch ${ancestor}; cp ${target} ${head}
+    [ -f ${newWatcher} ] && cp -p ${newWatcher} docker/deploy-watcher.sh
+    exit 0 ;;
 esac
 exit 0
 `
@@ -62,8 +71,8 @@ exit 0
     }
   };
 
-  const run = async (): Promise<number> => {
-    const proc = Bun.spawn(['sh', SCRIPT], {
+  const start = (env: Record<string, string>) =>
+    Bun.spawn(['sh', SCRIPT], {
       cwd: dir,
       env: {
         ...process.env,
@@ -71,16 +80,28 @@ exit 0
         DEPLOY_REPO: dir,
         DEPLOY_STATE_DIR: state,
         SWEEP_MARKER: '/data/schedule/sweeping',
-        DEPLOY_ONCE: '1',
+        ...env,
       },
       stdout: 'ignore',
       stderr: 'ignore',
     });
-    return proc.exited;
+  const run = (): Promise<number> => start({ DEPLOY_ONCE: '1' }).exited;
+
+  // The commit being deployed carries a watcher that logs its pid on each pass,
+  // which is how a test tells the new version from the one already running.
+  const shipNewWatcher = () => {
+    const current = readFileSync(SCRIPT, 'utf8');
+    const next = current.replace('deploy_pass() {\n', () => `deploy_pass() {\n  echo $$ >> ${passes}\n`);
+    expect(next).not.toBe(current);
+    writeFileSync(newWatcher, next);
+    chmodSync(newWatcher, 0o755);
   };
 
   return {
     run,
+    start,
+    shipNewWatcher,
+    passes: () => read(passes),
     flag,
     target,
     ancestor,
@@ -187,4 +208,44 @@ test('a fetch failure costs a pass, not the watcher', async () => {
   expect(await s.run()).toBe(0);
 
   expect(s.builds()).toEqual([]);
+});
+
+const until = async (condition: () => boolean) => {
+  const deadline = Date.now() + 4000;
+  while (!condition()) {
+    if (Date.now() > deadline) throw new Error('the watcher never got there');
+    await Bun.sleep(10);
+  }
+};
+
+// The shell parses the script once, so a fix to the watcher would otherwise wait
+// for a service restart while the old code mishandles the commit that carries it.
+test('a commit that changes the watcher is built by the new version', async () => {
+  const s = stage();
+  s.shipNewWatcher();
+  expect(await s.run()).toBe(0);
+
+  expect(s.passes().length).toBe(1);
+  expect(s.builds().length).toBe(1);
+  expect(s.deployed()).toBe('cafe1234');
+});
+
+// One process throughout, so systemd keeps supervising it, and a failed build is
+// retried by the new version rather than taken for a commit already deployed.
+test('after a watcher change, the running loop retries a failed build on the new version', async () => {
+  const s = stage();
+  s.shipNewWatcher();
+  s.flag(s.buildFail);
+  const proc = s.start({ DEPLOY_POLL_SECONDS: '0.05' });
+  try {
+    await until(() => s.builds().length >= 2);
+    expect(s.deployed()).toBeNull();
+
+    rmSync(s.buildFail);
+    await until(() => s.deployed() === 'cafe1234');
+    expect(new Set(s.passes())).toEqual(new Set([String(proc.pid)]));
+  } finally {
+    proc.kill();
+    await proc.exited;
+  }
 });

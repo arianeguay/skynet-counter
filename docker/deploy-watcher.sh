@@ -85,11 +85,20 @@ deploy_pass() {
   log "deploying $target"
   # --ff-only, never a reset: a checkout that has diverged is someone debugging
   # on the server, and throwing that away silently is worse than not deploying.
+  before=$(git rev-parse HEAD)
   if ! git merge --ff-only --quiet "$target"; then
     log "cannot fast-forward to $target — the checkout has diverged, deploying nothing"
     return 0
   fi
   echo "$target" > "$PENDING"
+
+  # The shell parsed these functions at startup, so without this the old code
+  # would judge its replacement's build. HEAD on both sides, never $target: the
+  # new process merges nothing, sees no change, and cannot exec forever.
+  if ! git diff --quiet "$before" "$(git rev-parse HEAD)" -- docker/deploy-watcher.sh; then
+    log "the watcher itself changed, restarting on the new version"
+    exec ./docker/deploy-watcher.sh
+  fi
 
   # Both services build the tree into an image, so a pull without a rebuild
   # leaves the old code serving — the same reason `make deploy` is one target.

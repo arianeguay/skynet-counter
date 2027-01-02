@@ -282,6 +282,10 @@ down. Three of those paths are deliberate rather than defensive:
 - A commit already in the checkout (a `make deploy` got there first) *is* recorded
   without a rebuild, so the log does not repeat every five minutes.
 
+A commit that changes the watcher itself is merged, kept in `pending`, and then built by
+the new version: the script `exec`s itself, because a running shell keeps the functions
+it parsed at startup.
+
 **It holds off while a sweep is running.** `docker compose up` recreates the `pipeline`
 container, and a scoring stage that gets SIGTERM has already been billed for tokens it
 will never write. `run-loop.sh` stamps `$STATE/sweeping` with the epoch at sweep start
